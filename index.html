@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trading Seminar — Intermission Display Loop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle ambient grid & radial glow (Linear + Binance dark precision) -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <div class="display-shell">
+    <!-- SLIDE PROGRESS BAR -->
+    <div class="loop-progress-track">
+      <div id="loop-progress-fill" class="loop-progress-fill"></div>
+    </div>
+
+    <!-- FLASH ANNOUNCEMENT BANNER (Controlled by Operator) -->
+    <div id="announcement-banner" class="announcement-banner hidden" role="status">
+      <span class="ann-badge">PENGUMUMAN</span>
+      <span id="announcement-text" class="ann-text"></span>
+    </div>
+
+    <!-- MAIN STAGE (5 AUTO-LOOPING SLIDES) -->
+    <main class="stage" id="stage">
+      <!-- SLIDE 1: MAIN BREAK & COUNTDOWN -->
+      <section class="slide active" data-index="0" data-label="BREAK & COUNTDOWN">
+        <div class="slide-1-grid">
+          <div class="s1-hero">
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              <span id="event-title-display">TPFx • BEYOND JUST TRADING</span>
+            </div>
+            <h1 id="status-badge-text" class="hero-headline">Informasi Acara</h1>
+
+            <div class="next-session-card">
+              <div class="ns-label">AGENDA BERIKUTNYA</div>
+              <div id="next-session-title" class="ns-title">Agenda berikutnya belum diisi.</div>
+              <div id="next-session-meta" class="ns-meta" hidden>
+                <span id="next-speaker-detail" class="ns-speaker" hidden>Pembicara <strong id="next-speaker-display"></strong></span>
+                <span id="next-room-display" class="ns-room" hidden></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="s1-timer-panel">
+            <div class="timer-card">
+              <div class="timer-header">
+                <span class="timer-tag">COUNTDOWN</span>
+                <span id="timer-status-text" class="timer-state">PAUSED</span>
+              </div>
+              <div id="countdown-display" class="countdown-digits mono-num">15:00</div>
+              <div class="timer-bar-track">
+                <div id="timer-bar-fill" class="timer-bar-fill"></div>
+              </div>
+            </div>
+
+            <div class="info-mini-grid">
+              <div id="wifi-card" class="info-mini-card" hidden>
+                <div class="imc-label">WI-FI SEMINAR</div>
+                <div id="wifi-name-display" class="imc-value mono-num"></div>
+                <div id="wifi-pass-detail" class="imc-sub" hidden>Sandi <span id="wifi-pass-display" class="mono-num"></span></div>
+              </div>
+              <div id="slido-card" class="info-mini-card" hidden>
+                <div class="imc-label">TANYA JAWAB LIVE</div>
+                <div class="imc-value mono-num">slido.com</div>
+                <div class="imc-sub">Kode <span id="slido-code-display" class="mono-num highlight-yellow"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: RUNDOWN & AGENDA -->
+      <section class="slide" data-index="1" data-label="RUNDOWN HARI INI">
+        <div class="slide-header-row">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span><span>JADWAL KEGIATAN • /0.2</span></div>
+            <h2 class="section-title">Rundown Seminar Hari Ini</h2>
+          </div>
+          <div class="header-pill-note">Semua waktu dalam WIB (UTC+7)</div>
+        </div>
+
+        <div class="agenda-list"><p class="slide-data-status">Rundown belum diisi.</p></div>
+      </section>
+
+      <!-- SLIDE 3: LIVE MARKET SNAPSHOT -->
+      <section class="slide market-slide" data-index="2" data-label="MARKET WATCHLIST">
+        <div class="slide-header-row">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span><span>MARKET SNAPSHOT • /0.3</span></div>
+            <h2 class="section-title">Pantauan Pasar Global &amp; Domestik</h2>
+          </div>
+          <div class="header-pill-note"><a href="https://id.tradingview.com/markets/" target="_blank" rel="noopener noreferrer">TradingView</a> • Pembaruan mengikuti bursa</div>
+        </div>
+
+        <div id="market-watchlist" class="market-watchlist">
+          <p id="market-status" class="slide-data-status" role="status">Memuat data pasar…</p>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: MEDIA -->
+      <section class="slide media-slide" data-index="3" data-label="MEDIA" aria-label="Media">
+        <p id="switcher-screen-status" class="media-screen-status" role="status">Belum ada media yang dimuat.</p>
+        <img id="switcher-image" alt="" hidden />
+        <video id="switcher-video" muted playsinline hidden></video>
+      </section>
+
+      <!-- SLIDE 5: SPEAKERS & COMMUNITY -->
+      <section class="slide" data-index="4" data-label="PEMBICARA & Q&A">
+        <div class="slide-header-row">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span><span>SPEAKER LINEUP • /0.5</span></div>
+            <h2 class="section-title">Narasumber &amp; Sesi Tanya Jawab</h2>
+          </div>
+        </div>
+
+        <div class="speakers-layout">
+          <div id="speaker-cards" class="speaker-cards"><p class="slide-data-status">Daftar pembicara belum diisi.</p></div>
+
+          <div class="qa-callout-card">
+            <div class="qa-eyebrow">INTERACTIVE Q&amp;A</div>
+            <h3 class="qa-title">Punya Pertanyaan untuk Pembicara?</h3>
+            <p id="qa-unconfigured" class="qa-desc">Kode Slido belum diisi.</p>
+            <div id="qa-code-box" class="qa-code-box" hidden>
+              <span class="qa-url">slido.com</span>
+              <span id="qa-slido-code" class="qa-code mono-num"></span>
+            </div>
+            <div id="qa-instructions" class="qa-footer" hidden>
+              <span>• Gunakan nama asli atau inisial</span>
+              <span>• Sertakan instrumen yang ditanyakan (IHSG / FX / Crypto / Gold)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- POWERPOINT / SLIDE DECK OVERLAY (Controlled by Operator) -->
+  <div id="deck-overlay" class="deck-overlay hidden">
+    <div class="deck-stage">
+      <img id="deck-img-a" class="deck-img" alt="Slide A" />
+      <img id="deck-img-b" class="deck-img" alt="Slide B" />
+    </div>
+    <div id="deck-empty-msg" class="deck-empty-msg hidden">
+      Belum ada materi slide yang dimuat di Operator Panel.
+    </div>
+    <div id="deck-badge" class="deck-badge mono-num hidden"></div>
+  </div>
+
+  <!-- BLACKOUT / STANDBY OVERLAY (Controlled by Operator) -->
+  <div id="blackout-overlay" class="blackout-overlay hidden">
+    <div class="blackout-inner">
+      <div class="blackout-coin">
+        <img src="assets/tpfx-logo.jpg" alt="TPFx" class="blackout-logo face-front" />
+        <img src="assets/tpfx-logo.jpg" alt="TPFx" class="blackout-logo face-back" />
+      </div>
+      <div id="blackout-title" class="blackout-title">TPFx • BEYOND JUST TRADING</div>
+      <div class="blackout-sub">STANDBY</div>
+    </div>
+  </div>
+
+  <script src="sync.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

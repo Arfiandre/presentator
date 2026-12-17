@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operator Control Panel — Trading Seminar Display</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="operator.css" />
+</head>
+<body>
+  <div class="op-shell">
+    <!-- TOP BAR -->
+    <header class="op-header">
+      <div class="op-brand">
+        <img src="assets/tpfx-logo.jpg" alt="TPFx" class="op-brand-logo" />
+        <div>
+          <div class="op-title">TPFx • OPERATOR CONTROL PANEL</div>
+          <div class="op-sub">Dual-Screen Seminar Display Controller</div>
+        </div>
+      </div>
+
+      <div class="op-header-actions">
+        <div class="sync-pill">
+          <span class="sync-dot"></span>
+          <span>SYNCED • REAL-TIME</span>
+        </div>
+        <button id="btn-open-presentation" class="btn-primary">↗ Buka Layar Presentasi</button>
+        <div id="op-clock" class="op-clock mono-num">11:33:00 WIB</div>
+      </div>
+    </header>
+
+    <!-- MAIN 2-COLUMN WORKSPACE -->
+    <main class="op-main">
+      <!-- LEFT COLUMN: LIVE PROGRAM MONITOR & SLIDE SWITCHER -->
+      <section class="op-panel monitor-col">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="live-badge">ON AIR • PROJECTOR</span>
+            <h2>Tampilan Terkini Layar Presentasi</h2>
+          </div>
+          <span id="monitor-slide-idx" class="mono-num accent-yellow">/0.1</span>
+        </div>
+
+        <!-- Live 16:9 Scaled Mirror of index.html -->
+        <div class="program-frame" id="program-frame">
+          <iframe src="index.html?preview=1" title="Live Presentation Preview" id="preview-iframe" tabindex="-1"></iframe>
+        </div>
+
+        <!-- Transport Controls -->
+        <div class="transport-bar">
+          <div class="transport-group">
+            <button id="btn-prev" class="btn-ctrl">◀ Prev</button>
+            <button id="btn-loop-toggle" class="btn-ctrl active-yellow">⏸ Auto-Loop: ON</button>
+            <button id="btn-next" class="btn-ctrl">Next ▶</button>
+          </div>
+
+          <div class="transport-group">
+            <button id="btn-mode-normal" class="btn-ctrl active-green">📺 Break Loop</button>
+            <button id="btn-mode-deck" class="btn-ctrl">📊 Materi PPT</button>
+            <button id="btn-mode-blackout" class="btn-ctrl">⬛ Blackout</button>
+          </div>
+        </div>
+
+        <!-- Direct Slide Switcher -->
+        <div class="slide-switcher">
+          <div class="sub-label">PILIH SLIDE LANGSUNG (KLIK UNTUK PINDAH)</div>
+          <div class="slide-btn-grid" id="slide-btn-grid">
+            <button class="slide-pick active" data-slide="0">
+              <span class="sp-num mono-num">/0.1</span>
+              <span class="sp-lbl">Break &amp; Countdown</span>
+            </button>
+            <button class="slide-pick" data-slide="1">
+              <span class="sp-num mono-num">/0.2</span>
+              <span class="sp-lbl">Rundown Hari Ini</span>
+            </button>
+            <button class="slide-pick" data-slide="2">
+              <span class="sp-num mono-num">/0.3</span>
+              <span class="sp-lbl">Market Watchlist</span>
+            </button>
+            <button class="slide-pick" data-slide="3">
+              <span class="sp-num mono-num">/0.4</span>
+              <span class="sp-lbl">Media</span>
+            </button>
+            <button class="slide-pick" data-slide="4">
+              <span class="sp-num mono-num">/0.5</span>
+              <span class="sp-lbl">Pembicara &amp; Q&amp;A</span>
+            </button>
+          </div>
+          <div class="switcher-media-controls">
+            <input type="file" id="input-switcher-folder" webkitdirectory multiple hidden />
+            <button id="btn-switcher-folder" class="btn-ctrl">📂 Buka Folder switcher/</button>
+            <select id="switcher-media-file" class="deck-select" aria-label="Pilih file media" disabled>
+              <option>Belum ada media</option>
+            </select>
+          </div>
+          <div id="switcher-video-controls" class="switcher-video-controls" hidden>
+            <div class="music-controls-row">
+              <div class="music-transport">
+                <button id="btn-switcher-play" class="btn-ctrl active-yellow" disabled>▶ Putar Video</button>
+                <button id="btn-switcher-loop" class="btn-ctrl" aria-label="Loop video" aria-pressed="false">Loop Video OFF</button>
+              </div>
+              <div class="music-vol-wrap">
+                <button id="btn-switcher-mute" class="btn-ctrl" aria-pressed="false">Bisukan</button>
+                <label for="switcher-video-volume">Volume</label>
+                <input id="switcher-video-volume" type="range" min="0" max="100" value="100" />
+                <span id="switcher-video-volume-label" class="mono-num">100%</span>
+              </div>
+            </div>
+            <div class="music-seek-row">
+              <span id="switcher-video-position" class="mono-num">00:00</span>
+              <input id="switcher-video-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Posisi video" disabled />
+              <span id="switcher-video-duration" class="mono-num">00:00</span>
+            </div>
+          </div>
+          <video id="switcher-audio-player" preload="auto" hidden></video>
+          <div id="switcher-media-status" class="switcher-media-status" role="status"></div>
+        </div>
+
+        <details class="market-editor">
+          <summary>Atur Market Watchlist</summary>
+          <form id="market-instrument-form" class="form-grid">
+            <label class="field">
+              <span>Simbol TradingView</span>
+              <input id="market-instrument-symbol" type="text" placeholder="Contoh IDX:BBCA" autocomplete="off" spellcheck="false" required />
+            </label>
+            <label class="field">
+              <span>Nama tampilan (opsional)</span>
+              <input id="market-instrument-label" type="text" placeholder="Contoh Bank Central Asia" />
+            </label>
+            <button class="btn-primary" type="submit">+ Tambah Instrumen</button>
+          </form>
+          <p id="market-instrument-status" class="switcher-media-status" role="status"></p>
+          <ol id="market-instrument-list" class="market-instrument-list" aria-label="Urutan instrumen"></ol>
+        </details>
+
+        <!-- MUSIC PLAYER & SOUNDBOARD -->
+        <div class="music-box" id="music-dropzone">
+          <div class="audio-tabs">
+            <button id="tab-music" class="audio-tab active">🎵 Musik Sela (music/)</button>
+            <button id="tab-sfx" class="audio-tab">🎛️ Soundboard (SFX Acara)</button>
+          </div>
+
+          <!-- TAB 1: MUSIK SELA -->
+          <div id="panel-music" class="audio-panel">
+            <div class="music-head">
+              <div>
+                <span class="sub-label">MUSIK SELA SEMINAR (FOLDER: <code>music/</code>)</span>
+                <div id="music-now-playing" class="music-now">Belum ada lagu dimuat</div>
+              </div>
+              <div class="music-load-btns">
+                <input type="file" id="input-music-folder" webkitdirectory multiple accept="audio/*" hidden />
+                <input type="file" id="input-music-files" multiple accept="audio/*" hidden />
+                <button id="btn-music-folder" class="btn-primary">📂 Buka Folder music/</button>
+                <button id="btn-music-files" class="btn-ctrl">+ Lagu</button>
+              </div>
+            </div>
+
+            <div class="music-controls-row">
+              <div class="music-transport">
+                <button id="btn-music-prev" class="btn-ctrl" title="Lagu Sebelumnya">⏮</button>
+                <button id="btn-music-play" class="btn-ctrl active-yellow" title="Play / Pause">▶ Play</button>
+                <button id="btn-music-next" class="btn-ctrl" title="Lagu Berikutnya">⏭</button>
+                <button id="btn-music-fade" class="btn-ctrl" title="Fade Out Halus (Saat MC Bicara)">🔉 Fade Out</button>
+                <button id="btn-music-loop" class="btn-ctrl active-green" title="Loop Playlist">🔁 Loop</button>
+              </div>
+
+              <div class="music-vol-wrap">
+                <span class="sub-label">VOL</span>
+                <input type="range" id="input-music-vol" min="0" max="100" value="75" />
+                <span id="music-vol-label" class="mono-num">75%</span>
+              </div>
+            </div>
+
+            <div class="music-seek-row">
+              <span id="music-time-cur" class="mono-num">00:00</span>
+              <input type="range" id="input-music-seek" min="0" max="100" value="0" />
+              <span id="music-time-dur" class="mono-num">00:00</span>
+            </div>
+
+            <div id="music-segments" class="music-segments hidden"></div>
+
+            <div id="music-playlist" class="music-playlist">
+              <div class="music-empty">Taruh file MP3/WAV/M4A di folder <b>D:\display presentasi\music\</b>, lalu klik <b>Buka Folder music/</b> atau drag &amp; drop ke sini.</div>
+            </div>
+            <audio id="audio-player" preload="metadata"></audio>
+          </div>
+
+          <!-- TAB 2: SOUNDBOARD (SFX ACARA) -->
+          <div id="panel-sfx" class="audio-panel hidden">
+            <div class="music-head">
+              <div>
+                <span class="sub-label">SOUNDBOARD PEMERIAH ACARA (INSTAN)</span>
+                <div class="music-now">Klik pad untuk memutar efek suara</div>
+              </div>
+              <div class="music-vol-wrap">
+                <span class="sub-label">SFX VOL</span>
+                <input type="range" id="input-sfx-vol" min="0" max="100" value="85" />
+                <span id="sfx-vol-label" class="mono-num">85%</span>
+                <button id="btn-sfx-stop" class="btn-ctrl">⏹ Stop</button>
+              </div>
+            </div>
+
+            <div class="sfx-grid">
+              <button class="sfx-pad" data-sfx="applause">👏 Tepuk Tangan</button>
+              <button class="sfx-pad" data-sfx="fanfare">🎺 Fanfare Opening</button>
+              <button class="sfx-pad" data-sfx="bell">🔔 Bell / Ding</button>
+              <button class="sfx-pad" data-sfx="drumroll">🥁 Drumroll</button>
+              <button class="sfx-pad" data-sfx="bullish">📈 Bullish Stinger</button>
+              <button class="sfx-pad" data-sfx="whoosh">⚡ Whoosh Transisi</button>
+            </div>
+
+            <div class="sfx-custom-row">
+              <input type="file" id="input-sfx-custom" multiple accept="audio/*" hidden />
+              <button id="btn-sfx-add" class="btn-ctrl">+ Tambah Custom SFX (MP3/WAV)</button>
+              <div id="sfx-custom-list" class="sfx-custom-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: CONTROL PANEL MENU -->
+      <section class="control-col">
+        <!-- 0. MATERI PRESENTASI (POWERPOINT / PDF / SLIDE IMAGES) -->
+        <div class="op-panel">
+          <div class="panel-head">
+            <h2>Materi Presentasi (PowerPoint / PDF / Slide)</h2>
+            <div class="deck-head-right">
+              <select id="select-deck-transition" class="deck-select" title="Efek Transisi Slide">
+                <option value="fade">Transisi: Crossfade</option>
+                <option value="slide">Transisi: Slide</option>
+                <option value="instant">Transisi: Instant</option>
+              </select>
+              <button id="btn-deck-clear" class="btn-ctrl">Hapus</button>
+            </div>
+          </div>
+
+          <div id="deck-dropzone" class="deck-dropzone">
+            <input type="file" id="input-deck-folder" webkitdirectory multiple hidden />
+            <input type="file" id="input-deck-files" accept=".pdf,.pptx,image/png,image/jpeg,image/webp" multiple hidden />
+            <div class="dz-text">
+              <strong>Klik atau Drag &amp; Drop materi di sini</strong>
+              <span>Taruh materi di folder <code>presentasi/</code> (subfolder = sesi) atau pilih file <b>PPTX / PDF / PNG / JPG</b></span>
+              <span>Untuk PPTX, buka panel lewat <code>Buka Operator.cmd</code> agar slide dirender oleh Microsoft PowerPoint.</span>
+            </div>
+            <div class="music-load-btns">
+              <button id="btn-deck-folder" class="btn-primary">📂 Buka Folder presentasi/</button>
+              <button id="btn-deck-browse" class="btn-ctrl">Pilih File</button>
+            </div>
+          </div>
+
+          <div id="deck-folder-list" class="music-segments hidden"></div>
+
+          <div id="deck-status-line" class="deck-status-line hidden"></div>
+
+          <div id="deck-controls-area" class="deck-controls-area hidden">
+            <div class="deck-nav-row">
+              <button id="btn-deck-prev" class="btn-ctrl">◀ Slide Prev</button>
+              <span id="op-deck-counter" class="mono-num accent-yellow">SLIDE 1 / 1</span>
+              <button id="btn-deck-next" class="btn-ctrl">Slide Next ▶</button>
+              <button id="btn-deck-golive" class="btn-primary">▶ Tampilkan di Proyektor</button>
+            </div>
+            <div id="deck-thumb-strip" class="deck-thumb-strip"></div>
+          </div>
+        </div>
+
+        <!-- 1. RUNDOWN & TIME KEEPER (LEBURAN TIMER & BREAK) -->
+        <div class="op-panel">
+          <div class="panel-head">
+            <div>
+              <h2>1. Rundown &amp; Time Keeper</h2>
+              <div id="tk-active-label" class="tk-active-label">Aktif: Coffee Break</div>
+            </div>
+            <span id="op-timer-status" class="status-tag">RUNNING</span>
+          </div>
+
+          <div class="timer-control-row">
+            <div id="op-countdown" class="op-countdown mono-num">15:00</div>
+            <div class="timer-actions">
+              <button id="btn-timer-toggle" class="btn-ctrl">⏸ Pause</button>
+              <button id="btn-timer-reset" class="btn-ctrl">↺ Reset</button>
+              <button id="btn-timer-minus" class="btn-ctrl">-1m</button>
+              <button id="btn-timer-plus" class="btn-ctrl">+1m</button>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="sub-label">PRESET:</span>
+            <button class="btn-preset" data-min="5">5m</button>
+            <button class="btn-preset" data-min="10">10m</button>
+            <button class="btn-preset active" data-min="15">15m</button>
+            <button class="btn-preset" data-min="30">30m</button>
+            <div class="custom-min-wrap">
+              <input type="number" id="input-custom-min" min="1" max="180" placeholder="Custom" />
+              <button id="btn-set-custom-min" class="btn-ctrl">Set</button>
+            </div>
+          </div>
+
+          <!-- RUNDOWN LIST & FORM -->
+          <div class="rundown-divider">
+            <span class="sub-label">DAFTAR RUNDOWN (SINKRON KE SLIDE /0.2)</span>
+            <button id="btn-rd-add-toggle" class="btn-ctrl">+ Tambah Kegiatan</button>
+          </div>
+
+          <div id="rd-form" class="rd-form hidden">
+            <label class="rd-field">
+              <span>Jam Mulai</span>
+              <input type="time" id="rd-in-start" />
+            </label>
+            <label class="rd-field">
+              <span>Durasi (Menit)</span>
+              <input type="number" id="rd-in-dur" min="1" max="300" placeholder="30" />
+            </label>
+            <div id="rd-end-preview" class="rd-end-preview full mono-num">Selesai: --:--</div>
+            <input type="text" id="rd-in-title" class="full" placeholder="Judul Kegiatan" />
+            <input type="text" id="rd-in-speaker" aria-label="Nama pembicara" placeholder="Nama pembicara" />
+            <input type="text" id="rd-in-room" aria-label="Ruangan" placeholder="Ruangan" />
+            <input type="text" id="rd-in-sub" class="full" aria-label="Catatan kegiatan" placeholder="Catatan kegiatan" />
+            <label class="rd-field full">
+              <span>Link File PPT / Materi (Otomatis terbuka saat kegiatan dimulai)</span>
+              <select id="rd-in-deck" class="deck-select">
+                <option value="">-- Tidak terhubung (Tampil Break Loop) --</option>
+              </select>
+            </label>
+            <div class="rd-form-actions full">
+              <button id="btn-rd-cancel" class="btn-ctrl">Batal</button>
+              <button id="btn-rd-save" class="btn-primary">Simpan Kegiatan</button>
+            </div>
+          </div>
+
+          <div id="op-rundown-list" class="op-rundown-list"></div>
+        </div>
+
+        <!-- 2. FLASH ANNOUNCEMENT BANNER -->
+        <div class="op-panel">
+          <div class="panel-head">
+            <h2>2. Pengumuman Cepat (Banner Layar)</h2>
+            <button id="btn-toggle-ann" class="btn-toggle-off">OFF</button>
+          </div>
+          <div class="ann-input-row">
+            <input type="text" id="input-ann-text" placeholder="Ketik pengumuman instan untuk peserta..." />
+            <button id="btn-push-ann" class="btn-primary">Kirim</button>
+          </div>
+          <div class="ann-blink-row">
+            <label class="blink-check">
+              <input type="checkbox" id="chk-ann-blink" checked />
+              <span>Berkedip saat tampil</span>
+            </label>
+            <div class="blink-speed-wrap">
+              <span class="sub-label">KECEPATAN KEDIP:</span>
+              <select id="select-ann-speed" class="deck-select">
+                <option value="slow">Lambat (1.5s)</option>
+                <option value="normal" selected>Sedang (0.8s)</option>
+                <option value="fast">Cepat (0.38s)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. EVENT & SESSION TEXT -->
+        <div class="op-panel">
+          <div class="panel-head">
+            <h2>3. Teks Acara &amp; Status Sesi</h2>
+            <button id="btn-apply-text" class="btn-primary">✓ Terapkan ke Layar</button>
+          </div>
+
+          <div class="quick-status-row">
+            <span class="sub-label">STATUS CEPAT:</span>
+            <button class="btn-chip" data-badge="SELA KEGIATAN • COFFEE BREAK">Coffee Break</button>
+            <button class="btn-chip" data-badge="ISTIRAHAT • ISHOMA">ISHOMA</button>
+            <button class="btn-chip" data-badge="SESI SEGERA DIMULAI">Segera Dimulai</button>
+            <button class="btn-chip" data-badge="SESI TANYA JAWAB DIBUKA">Q&amp;A Dibuka</button>
+          </div>
+
+          <div class="form-grid">
+            <label class="field">
+              <span>Judul Acara (Top Bar)</span>
+              <input type="text" id="input-event-title" />
+            </label>
+            <label class="field">
+              <span>Badge Status</span>
+              <input type="text" id="input-status-badge" />
+            </label>
+            <label class="field full">
+              <span>Judul Sesi Berikutnya</span>
+              <input type="text" id="input-next-session" placeholder="Otomatis dari rundown jika dikosongkan" />
+            </label>
+            <label class="field">
+              <span>Pembicara Berikutnya</span>
+              <input type="text" id="input-next-speaker" />
+            </label>
+            <label class="field">
+              <span>Ruangan</span>
+              <input type="text" id="input-next-room" />
+            </label>
+            <label class="field">
+              <span>Wi-Fi SSID</span>
+              <input type="text" id="input-wifi-name" />
+            </label>
+            <label class="field">
+              <span>Wi-Fi Password</span>
+              <input type="text" id="input-wifi-pass" />
+            </label>
+            <label class="field">
+              <span>Kode Slido Q&amp;A</span>
+              <input type="text" id="input-slido-code" />
+            </label>
+            <label class="field">
+              <span>Durasi Loop / Slide (detik)</span>
+              <input type="number" id="input-slide-duration" min="5" max="120" />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="sync.js"></script>
+  <script src="operator.js"></script>
+</body>
+</html>
